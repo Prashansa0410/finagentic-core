@@ -111,17 +111,33 @@ def pageindex_retrieve(
 
     if navigator is not None:
         ch_titles = [ch["title"] for ch in chapters]
-        chosen_ch_title = navigator(query, ch_titles)
+        chosen_ch_raw = navigator(query, ch_titles)
+        if not isinstance(chosen_ch_raw, str):
+            raise ValueError("Navigator chapter selection must be a string.")
+        chosen_ch_title = chosen_ch_raw.strip()
         selected_chapter = next(
-            (ch for ch in chapters if ch["title"].lower() in chosen_ch_title.lower()),
-            chapters[0],
+            (ch for ch in chapters if ch["title"] == chosen_ch_title),
+            None,
         )
+        if selected_chapter is None:
+            raise ValueError(
+                f"Rejected invalid chapter selection from navigator: {chosen_ch_title!r}. "
+                f"Valid chapters: {ch_titles}"
+            )
         sec_titles = [sec["title"] for sec in selected_chapter["children"]]
-        chosen_sec_title = navigator(query, sec_titles)
+        chosen_sec_raw = navigator(query, sec_titles)
+        if not isinstance(chosen_sec_raw, str):
+            raise ValueError("Navigator section selection must be a string.")
+        chosen_sec_title = chosen_sec_raw.strip()
         selected_section = next(
-            (sec for sec in selected_chapter["children"] if sec["title"].lower() in chosen_sec_title.lower()),
-            selected_chapter["children"][0],
+            (sec for sec in selected_chapter["children"] if sec["title"] == chosen_sec_title),
+            None,
         )
+        if selected_section is None:
+            raise ValueError(
+                f"Rejected invalid section selection from navigator: {chosen_sec_title!r}. "
+                f"Valid sections: {sec_titles}"
+            )
     else:
         selected_chapter = max(
             chapters,
