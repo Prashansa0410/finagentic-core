@@ -1,4 +1,4 @@
-"""Bounded ReAct banking agent with mandatory auth-first policy and HITL escalation."""
+"""Bounded ReAct agent with auth-first execution and HITL escalation."""
 
 from __future__ import annotations
 
@@ -10,14 +10,11 @@ from finagentic.security.guardrails import SafetyState
 
 
 class ReActAgent:
-    """Policy-hardened ReAct agent with bounded loops, strict JSON plan execution, and HITL escalation."""
-
     def __init__(self, role: str = "customer", executor: Optional[ToolExecutor] = None) -> None:
         self.role = role
         self.tools = executor or ToolExecutor(role=role)
 
     def execute_json_plan(self, plan_json: str, customer_id: str = "C12345") -> Dict[str, Any]:
-        """Parse a strict JSON plan, verify safety ordering, and execute each step."""
         steps = parse_steps(plan_json)
         validate_step_ordering(steps)
 
@@ -26,7 +23,6 @@ class ReActAgent:
             tool = step["tool"]
             args = dict(step.get("args", {}))
 
-            # Map standalone block_card planner tool onto ToolExecutor's execute_action contract
             if tool == "block_card":
                 obs = self.tools.run_bounded(
                     "execute_action",
@@ -48,7 +44,6 @@ class ReActAgent:
         account_id: str = "A987",
         max_iterations: int = 8,
     ) -> Dict[str, Any]:
-        """Run a bounded Thought-Action-Observation banking workflow for a customer goal."""
         safety = SafetyState(workflow_timeout_s=60.0, per_tool_timeout_s=5.0, max_iterations=max_iterations)
         trace: List[Dict[str, Any]] = []
         completed = False

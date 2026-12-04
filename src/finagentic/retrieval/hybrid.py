@@ -1,4 +1,4 @@
-"""Reciprocal Rank Fusion (RRF) for combining sparse and dense retrieval lists."""
+"""Reciprocal Rank Fusion (RRF) helper."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ def reciprocal_rank_fusion(
     k: int = 60,
     top_n: int = 10,
 ) -> List[Tuple[T, float]]:
-    """Fuse multiple ranked item lists via Reciprocal Rank Fusion: ``sum(1 / (k + rank))``."""
     fused_scores: Dict[T, float] = defaultdict(float)
     for ranking in ranked_lists:
         for rank, item in enumerate(ranking, start=1):

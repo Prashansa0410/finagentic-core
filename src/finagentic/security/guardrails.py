@@ -1,4 +1,4 @@
-"""Multi-layer security guardrails: RBAC, delimiter isolation, secret vault guard, and bounded execution."""
+"""RBAC, prompt-injection, secret-exfiltration, and loop-bound checks."""
 
 from __future__ import annotations
 

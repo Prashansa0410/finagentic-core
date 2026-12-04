@@ -1,4 +1,4 @@
-"""PCI-DSS and GDPR compliant PII detection and masking utilities."""
+"""Masking helpers for card PANs, CVVs, and credential values."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ _SECRET_RE = re.compile(r"\b(?:password|passwd|secret)[:\s]*\S+", flags=re.IGNOR
 
 
 def redact_pii(text: str) -> str:
-    """Mask 16-digit card PANs (preserving last 4 digits), CVVs, and credential secrets."""
     masked = _PAN_RE.sub(r"XXXX-XXXX-XXXX-\1", text)
     masked = _CVV_RE.sub("[REDACTED_CVV]", masked)
     masked = _SECRET_RE.sub("[REDACTED_SECRET]", masked)

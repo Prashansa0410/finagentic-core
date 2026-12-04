@@ -1,4 +1,4 @@
-"""Voyager-style procedural memory and reusable banking skill library."""
+"""Reusable banking workflow skills."""
 
 from finagentic.skills.library import Skill, SkillLibrary, build_default_skill_library
 

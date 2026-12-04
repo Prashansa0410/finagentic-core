@@ -1,4 +1,4 @@
-"""Bounded working memory (N=10) with rolling summarization on eviction."""
+"""Fixed-size working memory with rolling summary on eviction."""
 
 from __future__ import annotations
 
@@ -7,13 +7,6 @@ from typing import Callable, Deque, List, Optional
 
 
 class WorkingMemory:
-    """Bounded deque storing the last ``n`` workflow steps with rolling summarization.
-
-    When capacity ``n`` is reached, the oldest step is evicted and folded into a
-    persistent rolling summary so long-range compliance state is retained without
-    unbounded context window growth.
-    """
-
     def __init__(
         self,
         capacity: int = 10,
@@ -28,7 +21,6 @@ class WorkingMemory:
         self._summarizer = summarizer
 
     def add(self, step_info: str) -> None:
-        """Append a workflow step, summarizing and evicting the oldest entry if full."""
         if len(self.steps) == self.capacity:
             evicted = self.steps[0]
             self.evicted_history.append(evicted)
@@ -42,7 +34,6 @@ class WorkingMemory:
         self.steps.append(step_info)
 
     def get_context(self) -> str:
-        """Render rolling summary plus active working steps for prompt injection."""
         recent = "\n".join(f"- {step}" for step in self.steps)
         if self.summary:
             return (

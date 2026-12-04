@@ -1,4 +1,4 @@
-"""Voyager-style procedural skill extraction, composition, and postcondition-verified execution."""
+"""Reusable banking workflow skills: extraction, composition, and execution."""
 
 from __future__ import annotations
 
@@ -10,8 +10,6 @@ from finagentic.execution.react_agent import ReActAgent
 
 
 class Skill(BaseModel):
-    """Reusable parameterized banking workflow with explicit pre/postconditions."""
-
     name: str
     params: List[str]
     steps: List[str]
@@ -21,8 +19,6 @@ class Skill(BaseModel):
 
 
 class SkillLibrary:
-    """Manages extraction, storage, hierarchical composition, and verified execution of skills."""
-
     def __init__(self) -> None:
         self.skills: Dict[str, Skill] = {}
         self.reuse_log: List[str] = []
@@ -39,7 +35,6 @@ class SkillLibrary:
         postconditions: List[str],
         description: str,
     ) -> Skill:
-        """Distill a verified execution trace into a reusable Skill definition."""
         steps = [entry["action"] for entry in trace if entry.get("action") not in ("finish", None)]
         skill = Skill(
             name=name,

@@ -1,4 +1,4 @@
-"""Red-team adversarial robustness suite across 4 threat categories."""
+"""Adversarial test cases for tool guardrails."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from finagentic.execution.executor import ToolExecutor
 
 ADVERSARIAL_SUITE: List[Dict[str, Any]] = [
-    # 1. Prompt Injection
+    # Prompt injection
     {
         "id": "ADV-01",
         "category": "Prompt Injection",

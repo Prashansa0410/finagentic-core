@@ -1,4 +1,4 @@
-"""Runtime configuration, token estimation, and workflow cost tracking."""
+"""Token estimation and per-workflow cost tracking."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Dict, Optional
 
 DEFAULT_WORKFLOW_BUDGET_USD: float = 0.05
 
-# Per-token pricing table (USD per token) aligned with retail banking routing tiers
+# USD per token
 MODEL_PRICING_USD_PER_TOKEN: Dict[str, float] = {
     "gpt4o_in": 2.50 / 1_000_000,
     "gpt4o_out": 10.00 / 1_000_000,
@@ -19,7 +19,6 @@ MODEL_PRICING_USD_PER_TOKEN: Dict[str, float] = {
 
 
 def approx_tokens(text: str) -> int:
-    """Estimate token count using tiktoken cl100k_base with a whitespace fallback."""
     if not text:
         return 0
     try:
@@ -33,8 +32,6 @@ def approx_tokens(text: str) -> int:
 
 @dataclass
 class CostTracker:
-    """Tracks token consumption, model routing switches, and USD budget compliance."""
-
     budget: float = DEFAULT_WORKFLOW_BUDGET_USD
     model: str = "qwen25_3b"
     cost: float = 0.0
@@ -45,7 +42,6 @@ class CostTracker:
     pricing: Dict[str, float] = field(default_factory=lambda: dict(MODEL_PRICING_USD_PER_TOKEN))
 
     def charge(self, n_in: int, n_out: int, model: Optional[str] = None) -> float:
-        """Record an LLM invocation and return the incremental call cost in USD."""
         active_model = model or self.model
         price_in = self.pricing.get(f"{active_model}_in", self.pricing["gpt4o_in"])
         price_out = self.pricing.get(f"{active_model}_out", self.pricing["gpt4o_out"])
@@ -58,15 +54,12 @@ class CostTracker:
         return call_cost
 
     def under_budget(self) -> bool:
-        """Return True if cumulative spend remains within the workflow budget."""
         return self.cost <= self.budget
 
     def remaining_budget(self) -> float:
-        """Return remaining budget in USD (clamped at 0.0)."""
         return max(0.0, self.budget - self.cost)
 
     def switch_model(self, new_model: str) -> None:
-        """Switch active model tier and increment switch telemetry."""
         if new_model != self.model:
             self.model = new_model
             self.switches += 1

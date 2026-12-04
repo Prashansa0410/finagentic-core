@@ -1,4 +1,4 @@
-"""Strict Pydantic v2 tool schemas with regex isolation and exposed action enums."""
+"""Pydantic v2 tool argument schemas and allowed banking actions."""
 
 from __future__ import annotations
 
@@ -9,8 +9,6 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ActionTypeEnum(str, Enum):
-    """Allowed retail banking operations exposed to the agent runtime."""
-
     BLOCK_CARD = "block_card"
     ORDER_REPLACEMENT = "order_replacement"
     GET_BALANCE = "get_balance"

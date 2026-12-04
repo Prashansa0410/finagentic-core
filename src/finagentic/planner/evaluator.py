@@ -1,4 +1,4 @@
-"""Semantic ground-truth plan verifier for retail banking workflow goals."""
+"""Plan coverage, ordering, and prohibited-action checks."""
 
 from __future__ import annotations
 
@@ -69,8 +69,6 @@ EXPECTED_PLAN_SPECIFICATIONS: Dict[str, Dict[str, Any]] = {
 
 @dataclass(frozen=True)
 class PlanEvaluationResult:
-    """Structured outcome of checking a plan against a goal specification."""
-
     goal_id: str
     passed: bool
     missing_actions: List[str] = field(default_factory=list)

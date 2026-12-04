@@ -1,17 +1,16 @@
-"""Population Stability Index (PSI) drift detection and automated circuit-breaker remediation."""
+"""Population Stability Index (PSI) drift monitor and circuit breaker."""
 
 from __future__ import annotations
 
 import math
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence
 
 DEFAULT_DRIFT_THRESHOLD_PSI: float = 0.25
 
 
 def compute_psi(actual_dist: Sequence[float], expected_dist: Sequence[float], eps: float = 1e-3) -> float:
-    """Compute Population Stability Index: ``sum((actual - expected) * ln(actual / expected))``."""
     if len(actual_dist) != len(expected_dist):
         raise ValueError("Actual and expected distributions must have identical length.")
     psi = 0.0
@@ -24,8 +23,6 @@ def compute_psi(actual_dist: Sequence[float], expected_dist: Sequence[float], ep
 
 @dataclass(frozen=True)
 class DriftReport:
-    """Structured telemetry snapshot for a single production traffic batch."""
-
     batch_id: str
     psi: float
     is_drift: bool
@@ -34,8 +31,6 @@ class DriftReport:
 
 
 class DriftMonitor:
-    """Monitors workflow category distributions against baseline and trips a circuit breaker on drift."""
-
     def __init__(
         self,
         baseline_distribution: Sequence[float] = (0.10, 0.20, 0.50, 0.20),
@@ -50,7 +45,6 @@ class DriftMonitor:
         self.remediation_log: List[Dict[str, Any]] = []
 
     def evaluate_batch(self, batch_id: str, category_counts: Sequence[int], error_rate: float = 0.0) -> DriftReport:
-        """Evaluate a traffic batch against baseline and engage automated remediation if PSI breaches threshold."""
         total = sum(category_counts)
         if total <= 0:
             raise ValueError("Batch category counts must sum to a positive integer.")

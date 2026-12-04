@@ -1,4 +1,4 @@
-"""Pure-Python BM25Okapi sparse retriever and ranking evaluation metrics."""
+"""BM25 sparse retriever and ranking metrics."""
 
 from __future__ import annotations
 
@@ -11,17 +11,14 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+")
 
 
 def tokenize(text: str) -> List[str]:
-    """Lowercase alphanumeric tokenizer suitable for BM25 indexing."""
     return _TOKEN_RE.findall(text.lower())
 
 
 def recall_at_k(ranked_ids: Sequence[int], gold_id: int, k: int) -> float:
-    """Return 1.0 if ``gold_id`` appears within the top ``k`` ranked items, else 0.0."""
     return 1.0 if gold_id in ranked_ids[:k] else 0.0
 
 
 def mrr_score(ranked_ids: Sequence[int], gold_id: int) -> float:
-    """Return Mean Reciprocal Rank contribution for a single query."""
     for rank, doc_id in enumerate(ranked_ids, start=1):
         if doc_id == gold_id:
             return 1.0 / rank
@@ -29,8 +26,6 @@ def mrr_score(ranked_ids: Sequence[int], gold_id: int) -> float:
 
 
 class BM25Retriever:
-    """Okapi BM25 sparse retriever supporting configurable ``k1`` and ``b`` hyperparameters."""
-
     def __init__(self, documents: Sequence[str], k1: float = 1.5, b: float = 0.75) -> None:
         self.documents = list(documents)
         self.k1 = k1

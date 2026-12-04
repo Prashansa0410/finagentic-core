@@ -1,4 +1,4 @@
-"""Hardened ToolExecutor with 6 defense-in-depth layers and concurrent read dispatch."""
+"""Tool executor with input guardrails, schema validation, and audit logging."""
 
 from __future__ import annotations
 
@@ -23,15 +23,7 @@ from finagentic.security.pii import redact_pii
 
 
 class ToolExecutor:
-    """Executes banking tools behind six independent security and reliability layers:
-
-    1. Prompt Injection & Delimiter Isolation
-    2. Role-Based Access Control (RBAC)
-    3. PII / Credential Vault Probing Defense
-    4. Mandatory Session Authentication Gate for State-Mutating Operations
-    5. Strict Pydantic v2 Schema & Regex Validation
-    6. Outbound PII Redaction & Structured Graceful Degradation Fallbacks
-    """
+    """Runs banking tools behind RBAC, prompt-injection, auth-gate, and Pydantic checks."""
 
     def __init__(self, role: str = "customer", simulated_io_delay_s: float = 0.0) -> None:
         self.role = role

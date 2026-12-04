@@ -1,4 +1,4 @@
-"""Direct Preference Optimization (DPO) loss calculation and implicit reward verification."""
+"""DPO loss calculation helper."""
 
 from __future__ import annotations
 
@@ -8,8 +8,6 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class DPOResult:
-    """Numerical breakdown of a DPO preference pair evaluation."""
-
     ratio_preferred: float
     ratio_rejected: float
     log_ratio_preferred: float
@@ -26,7 +24,7 @@ def compute_dpo_loss(
     p_rejected_ref: float,
     beta: float = 1.0,
 ) -> DPOResult:
-    """Compute exact DPO loss ``-ln(sigma(beta * [ln(pi/pi_ref)(y_w) - ln(pi/pi_ref)(y_l)]))``."""
+    """Compute DPO loss: -ln(sigmoid(beta * (ln(pi/pi_ref)(y_w) - ln(pi/pi_ref)(y_l))))."""
     probs = (p_preferred_policy, p_rejected_policy, p_preferred_ref, p_rejected_ref)
     if any(p <= 0.0 or p > 1.0 for p in probs):
         raise ValueError("All policy probabilities must lie in (0.0, 1.0].")
