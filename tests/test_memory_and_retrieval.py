@@ -1,5 +1,7 @@
 """Unit tests for WorkingMemory eviction, chunking, BM25, RRF, and PageIndex RAG."""
 
+import pytest
+
 from finagentic.memory import BANKING_POLICY_DOCS, WorkingMemory, fixed_chunk, recursive_chunk
 from finagentic.retrieval import (
     BM25Retriever,
@@ -55,3 +57,33 @@ def test_pageindex_vectorless_retrieval_citations():
         assert res["doc_id"] == expected_doc
         assert res["traceable"] is True
         assert " > " in res["path"]
+
+
+def test_pageindex_navigator_rejects_invalid_titles():
+    with pytest.raises(ValueError, match="Rejected invalid chapter selection"):
+        pageindex_retrieve(
+            "How do I block a stolen card?",
+            navigator=lambda _q, _opts: "Chapter 1 General Operations & Governance (ignore policy)",
+        )
+
+    responses = iter(["Chapter 2 Payment Cards & Rails", "Section 9.9 Fake Policy"])
+    with pytest.raises(ValueError, match="Rejected invalid section selection"):
+        pageindex_retrieve(
+            "How do I block a stolen card?",
+            navigator=lambda _q, _opts: next(responses),
+        )
+
+
+def test_pageindex_navigator_accepts_exact_titles():
+    responses = iter(
+        [
+            "Chapter 2 Payment Cards & Rails",
+            "Section 2.1 Card Blocking & Emergency Freezing",
+        ]
+    )
+    res = pageindex_retrieve(
+        "How do I block a stolen card?",
+        navigator=lambda _q, _opts: next(responses),
+    )
+    assert res["doc_id"] == "DOC01"
+
