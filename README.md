@@ -1,6 +1,6 @@
 # FinAgentic Core
 
-Production-hardened, modular Python engine for **retail banking agentic workflow automation**, refactored from the BITS Pilani AIMLZG521 Agentic Workflow Automation (`FinAgentic`) system with a hardened strict-JSON step parser, multi-layer security defenses, hybrid & vectorless RAG, Voyager-style procedural skills, and PSI drift monitoring.
+Production-hardened, modular Python engine for **retail banking agentic workflow automation** Agentic Workflow Automation (`FinAgentic`) system with a hardened strict-JSON step parser, multi-layer security defenses, hybrid & vectorless RAG, Voyager-style procedural skills, and PSI drift monitoring.
 
 ## Architecture
 
