@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "finagentic-core"
 version = "0.1.0"
-description = "Production-hardened retail banking agentic workflow engine with strict JSON plan parsing, multi-layer security guardrails, hybrid/vectorless RAG, procedural skills, and drift monitoring."
+description = "Retail banking agent workflow runtime with strict JSON plan parsing, security guardrails, retrieval, skills, and drift monitoring."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

@@ -1,59 +1,56 @@
 # FinAgentic Core
 
-Production-hardened, modular Python engine for **retail banking agentic workflow automation** Agentic Workflow Automation (`FinAgentic`) system with a hardened strict-JSON step parser, multi-layer security defenses, hybrid & vectorless RAG, Voyager-style procedural skills, and PSI drift monitoring.
+Modular Python runtime for retail banking agent workflows. Includes strict JSON plan parsing, Pydantic tool validation, RBAC and PII guardrails, BM25/PageIndex retrieval, reusable workflow skills, and PSI drift monitoring.
 
-## Architecture
+## Structure
 
 ```text
 src/finagentic/
-├── config.py                  # Token estimation & workflow USD CostTracker
-├── schemas/tools.py           # Strict Pydantic v2 tool schemas & ActionTypeEnum
+├── config.py                  # Token counting and workflow CostTracker
+├── schemas/tools.py           # Pydantic v2 tool schemas and ActionTypeEnum
 ├── planner/
-│   ├── parser.py              # Strict JSON parse_steps() & ALLOWED_TOOLS allowlist
-│   └── evaluator.py           # 5-point semantic plan & prerequisite DAG verifier
+│   ├── parser.py              # Strict JSON parse_steps() and ALLOWED_TOOLS check
+│   └── evaluator.py           # Plan coverage and ordering checks
 ├── security/
-│   ├── pii.py                 # PCI-DSS / GDPR PAN, CVV, and secret redaction
-│   ├── guardrails.py          # RBAC matrix, delimiter isolation, auth gate, SafetyState
-│   └── red_team.py            # 10-case adversarial red-team test suite
+│   ├── pii.py                 # Card PAN, CVV, and secret redaction
+│   ├── guardrails.py          # RBAC, prompt injection checks, auth gate, SafetyState
+│   └── red_team.py            # Adversarial red-team test cases
 ├── execution/
-│   ├── executor.py            # 6-layer hardened ToolExecutor + parallel read dispatch
-│   └── react_agent.py         # Bounded ReActAgent with strict JSON plan execution & HITL
+│   ├── executor.py            # ToolExecutor with security checks and parallel reads
+│   └── react_agent.py         # Bounded ReActAgent with HITL escalation
 ├── memory/
-│   ├── working.py             # Bounded WorkingMemory (N=10) with rolling summarization
-│   └── knowledge_base.py      # 21 retail banking policy docs & chunking strategies
+│   ├── working.py             # Bounded working memory with rolling summary
+│   └── knowledge_base.py      # Retail banking policy corpus and chunkers
 ├── retrieval/
-│   ├── bm25.py                # Pure-Python BM25Okapi sparse retriever + Recall@k / MRR
+│   ├── bm25.py                # BM25 sparse retriever + Recall@k / MRR
 │   ├── hybrid.py              # Reciprocal Rank Fusion (RRF)
-│   └── pageindex.py           # Vectorless hierarchical policy tree retrieval (PageIndex)
-├── skills/library.py          # Voyager-style Skill extraction, composition & verification
+│   └── pageindex.py           # Hierarchical policy tree retrieval
+├── skills/library.py          # Skill extraction, composition, and execution
 ├── monitoring/
-│   ├── drift.py               # PSI statistical drift detection & automated circuit breaker
-│   └── alignment.py           # Direct Preference Optimization (DPO) loss verification
-└── cli.py                     # End-to-end showcase CLI
+│   ├── drift.py               # PSI drift monitor and circuit breaker
+│   └── alignment.py           # DPO loss calculation
+└── cli.py                     # Sample workflow runner
 ```
 
-## Key Security Upgrade: Strict JSON `parse_steps`
+## Strict JSON `parse_steps`
 
-Rather than accepting fragile regex or free-text fallbacks from LLM planners, [`parse_steps`](src/finagentic/planner/parser.py) enforces:
-1. Strict `json.loads` parsing (malformed JSON immediately raises `ValueError`).
-2. Top-level object validation requiring a non-empty `"steps"` list.
-3. Per-step JSON object validation and strict allowlist enforcement against `ALLOWED_TOOLS = {"verify_identity", "check_account_status", "block_card"}`.
-4. Compliance ordering verification via `validate_step_ordering()` ensuring `verify_identity` always precedes state-mutating operations.
+Instead of regex or text fallbacks on planner output, [`parse_steps`](src/finagentic/planner/parser.py) enforces:
+- Strict `json.loads` parsing (malformed JSON raises `ValueError`).
+- A top-level object containing a non-empty `"steps"` list.
+- Each step must be a JSON object whose `"tool"` is in `ALLOWED_TOOLS = {"verify_identity", "check_account_status", "block_card"}` and whose `"args"` (if present) is an object.
+- Ordering checks via `validate_step_ordering()` so `verify_identity` always runs before state-mutating calls.
 
-## Quickstart
+## Setup
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 
-# Run the full unit & red-team test suite
 pytest -v
-
-# Run the end-to-end banking workflow CLI demo
 finagentic
 ```
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
