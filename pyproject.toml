@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finagentic-core"
+version = "0.1.0"
+description = "Production-hardened retail banking agentic workflow engine with strict JSON plan parsing, multi-layer security guardrails, hybrid/vectorless RAG, procedural skills, and drift monitoring."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Prashansa Agrawal", email = "prashgupta0410@gmail.com"}
+]
+dependencies = [
+    "pydantic>=2.0,<3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+full = [
+    "numpy>=1.26",
+    "tiktoken>=0.7",
+]
+
+[project.scripts]
+finagentic = "finagentic.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
